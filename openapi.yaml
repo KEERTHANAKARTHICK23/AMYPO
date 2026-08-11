@@ -1,0 +1,93 @@
+openapi: 3.0.3
+info:
+  title: AMYPO PS6 - Assessment Evaluation Module
+  version: 0.1.0
+  description: >
+    Lightweight, self-hosted rubric scoring, duplicate detection, and feedback
+    generation for student assignment/assessment answers. No paid third-party
+    APIs used; runs within an 8GB RAM budget.
+paths:
+  /api/v1/health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  model_loaded:
+                    type: boolean
+  /api/v1/evaluate:
+    post:
+      summary: Score a student answer against a rubric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EvaluateRequest"
+      responses:
+        "200":
+          description: Scoring result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluateResponse"
+        "404":
+          description: rubric_id not found
+        "422":
+          description: Invalid request (e.g. empty answer_text)
+components:
+  schemas:
+    EvaluateRequest:
+      type: object
+      required: [submission_id, question_id, answer_text, rubric_id]
+      properties:
+        submission_id:
+          type: string
+        question_id:
+          type: string
+        answer_text:
+          type: string
+        rubric_id:
+          type: string
+    CriterionResult:
+      type: object
+      properties:
+        criterion_id:
+          type: string
+        description:
+          type: string
+        weight:
+          type: number
+        awarded:
+          type: number
+        matched:
+          type: boolean
+    EvaluateResponse:
+      type: object
+      properties:
+        score:
+          type: number
+        max_score:
+          type: number
+        feedback:
+          type: string
+        duplicate_flag:
+          type: boolean
+        criteria_breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CriterionResult"
+        nearest_duplicate_submission_id:
+          type: string
+          nullable: true
+        nearest_duplicate_similarity:
+          type: number
+          nullable: true

@@ -1,0 +1,7 @@
+services:
+  amypo-ps6:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - EMBEDDING_BACKEND=auto
